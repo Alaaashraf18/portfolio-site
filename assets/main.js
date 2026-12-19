@@ -2,12 +2,6 @@
   var doc = document.documentElement;
   doc.classList.add('js');
 
-  // Header border once the page scrolls
-  var header = document.querySelector('.site-header');
-  function onScroll() { if (header) header.classList.toggle('scrolled', window.scrollY > 8); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
   // Reveal on scroll. Content is visible without JS, and anything the
   // observer has not shown after 2.5s is shown anyway, so text never stays blank.
   var items = [].slice.call(document.querySelectorAll('.reveal'));
@@ -61,30 +55,36 @@
   var explorer = document.querySelector('[data-impact]');
   if (explorer) {
     var data = JSON.parse(document.getElementById('impact-data').textContent);
-    var panel = explorer.querySelector('.impact-panel');
-    var btns = [].slice.call(explorer.querySelectorAll('.impact-btn'));
-    var fields = {
-      company: panel.querySelector('[data-f="company"]'),
-      tag: panel.querySelector('[data-f="tag"]'),
-      number: panel.querySelector('[data-f="number"]'),
-      did: panel.querySelector('[data-f="did"]'),
-      result: panel.querySelector('[data-f="result"]'),
-      link: panel.querySelector('[data-f="link"]')
-    };
+    var story = explorer.querySelector('.story');
+    var btns = [].slice.call(explorer.querySelectorAll('.result'));
+    var f = {};
+    [].forEach.call(story.querySelectorAll('[data-f]'), function (el) { f[el.getAttribute('data-f')] = el; });
+    function steps(list) {
+      var frag = document.createDocumentFragment(), n = list.length;
+      list.forEach(function (label, i) {
+        var li = document.createElement('li');
+        li.textContent = label;
+        if (i === n - 1) li.className = 'on';
+        else li.style.setProperty('--a', (0.14 + 0.24 * (i / Math.max(n - 2, 1))).toFixed(2));
+        frag.appendChild(li);
+      });
+      f.steps.textContent = '';
+      f.steps.appendChild(frag);
+    }
     function pick(i, focus) {
       var d = data[i];
       btns.forEach(function (b, j) {
         b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
         b.tabIndex = j === i ? 0 : -1;
       });
-      fields.company.textContent = d.company;
-      fields.tag.textContent = d.tag;
-      fields.number.textContent = d.number;
-      fields.did.textContent = d.did;
-      fields.result.textContent = d.result;
-      fields.link.href = d.href;
-      fields.link.querySelector('span').textContent = 'Read the ' + d.company + ' case study';
-      panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
+      ['company', 'tag', 'big', 'bigLabel', 'stat', 'statLabel', 'foot', 'did', 'result'].forEach(function (k) {
+        f[k].textContent = d[k];
+      });
+      f.pct.style.width = d.pct + '%';
+      steps(d.steps);
+      f.link.href = d.href;
+      f.link.querySelector('span').textContent = 'Read the ' + d.company + ' case study';
+      story.classList.remove('swap'); void story.offsetWidth; story.classList.add('swap');
       if (focus) btns[i].focus();
     }
     btns.forEach(function (b, i) {
