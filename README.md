@@ -23,3 +23,4 @@ https://alaaashraaaf.design (settings in `netlify.toml`).
 
 To make a quick text change yourself: open the file on GitHub, click the pencil
 icon, edit, and commit to `main`. It is live in about a minute.
+
