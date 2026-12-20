@@ -98,3 +98,36 @@
     btns.forEach(function (b, j) { b.tabIndex = j === 0 ? 0 : -1; });
   }
 })();
+
+/* About bento: song/podcast stepper and photo pager */
+(function () {
+  document.querySelectorAll('[data-player]').forEach(function (card) {
+    var list = JSON.parse(card.querySelector('script[type="application/json"]').textContent);
+    var i = 0, t = card.querySelector('[data-title]'), by = card.querySelector('[data-by]'), play = card.querySelector('[data-play]');
+    function show() {
+      t.textContent = list[i][0]; by.textContent = list[i][1];
+      play.href = 'https://open.spotify.com/search/' + encodeURIComponent((list[i][0] + ' ' + list[i][1]).trim());
+    }
+    card.querySelector('[data-prev]').addEventListener('click', function () { i = (i - 1 + list.length) % list.length; show(); });
+    card.querySelector('[data-next]').addEventListener('click', function () { i = (i + 1) % list.length; show(); });
+    show();
+  });
+  document.querySelectorAll('[data-gallery]').forEach(function (g) {
+    var figs = [].slice.call(g.querySelectorAll('figure')), pager = g.querySelector('.pager'), cur = 0;
+    var dots = figs.map(function (f, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Photo ' + (i + 1) + ' of ' + figs.length);
+      b.addEventListener('click', function () { go(i); });
+      pager.appendChild(b);
+      return b;
+    });
+    function go(i) {
+      cur = i;
+      figs.forEach(function (f, j) { f.classList.toggle('is-on', j === i); f.setAttribute('aria-hidden', j === i ? 'false' : 'true'); });
+      dots.forEach(function (d, j) { d.setAttribute('aria-current', j === i ? 'true' : 'false'); });
+    }
+    g.addEventListener('click', function (e) { if (!e.target.closest('.pager')) go((cur + 1) % figs.length); });
+    go(0);
+  });
+})();
