@@ -734,3 +734,20 @@ figcaption { font-size: 14px; color: var(--muted); margin-top: 12px; text-align:
   .cb-stat span { font-size: 14px; }
   .cb-nawy .cb-stat b { font-size: 24px; }
 }
+
+/* ---------- Dec 23 Figma update ---------- */
+.co-chip img.wide { width: 37px; height: 21px; border-radius: 0; }
+.home .contact { background: var(--ink); }
+/* About: profile + podcast cards removed; photo spans the row */
+.b-widgets .b-photo { grid-column: 1 / -1; }
+.b-label { font-size: 18px; letter-spacing: .06em; }
+.b-block p { font-size: 18px; }
+.b-meta .b-label, .b-edu .b-label { font-size: 11px; }
+@media (max-width: 640px) {
+  .b-label { font-size: 12px; }
+  .b-block p { font-size: 15px; }
+  .b-widgets > .b-media { grid-column: 1 / -1; }
+}
+.logos .marquee .co-chip { font-size: 20px; color: var(--ink); }
+@media (max-width: 760px) { .logos .marquee .co-chip { font-size: 18px; } }
+.b-widgets { align-content: start; }
